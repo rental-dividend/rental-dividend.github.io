@@ -1,0 +1,9 @@
+"Specification","Pairs","CapGain","CapGainSD","TotalReturn","RealReturn","Sharpe"
+"Baseline",15123,2.564,10.242,7.972,4.825,0.353
+"Same-year sales ordered by exact date",15125,2.525,10.181,7.934,4.787,0.351
+"Control for appraisal/sale type",15123,2.581,10.249,7.989,4.842,0.354
+"Sharpe ratio minus 0.31 pp (as in authors' code)",15123,2.564,10.242,7.972,4.825,0.323
+"Outlier limit 1.50",14938,2.511,9.468,7.92,4.772,0.375
+"Outlier limit 2.50",15236,2.524,10.732,7.932,4.785,0.333
+"Other costs 25%",15123,2.564,10.242,8.466,5.319,0.401
+"Other costs 35%",15123,2.564,10.242,7.476,4.329,0.304
