@@ -133,7 +133,8 @@ td.dotcell svg{display:block;width:180px;height:18px}
 .q{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:30px 34px;margin-top:18px}
 .q-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;align-items:baseline}
 .q-head span{font-weight:600;color:var(--muted);font-size:15px}
-.q .setup{margin-top:12px}
+.q p{margin-top:12px}
+.q .q-head+p{margin-top:12px}
 .eq{display:block;font-size:19px;margin:12px 0;padding:10px 16px;background:var(--mist);border-radius:8px;overflow-x:auto;white-space:nowrap;max-width:100%}
 .eq i,.q i{font-style:normal}
 .parts{list-style:none;counter-reset:part;margin-top:8px}
@@ -341,77 +342,154 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 <section id="questions">
   <div class="wrap">
     <h2>Test yourself: three exam questions</h2>
-    <p class="intro">They get harder as you go and question how the paper measures prices and rent. Write your answer before you open the solution.</p>
+    <p class="intro">The questions increase in difficulty and apply concepts from Empirical Methods to the paper. Write your answer before you open the solution.</p>
 
+    <!-- QUESTION 1 -->
     <article class="q">
-      <div class="q-head"><h3>1. A house that is sold twice</h3><span>Warm-up, 10 points</span></div>
-      <p class="setup">The authors measure price growth from properties that sold more than once. Suppose the log price of property <i>i</i> in year <i>t</i> is</p>
-      <span class="eq">p<sub>it</sub> = α<sub>i</sub> + β<sub>t</sub> + ε<sub>it</sub></span>
-      <p>where α<sub>i</sub> is the property's fixed quality, β<sub>t</sub> is the market price level and ε<sub>it</sub> is noise.</p>
-      <ol class="parts">
-        <li>A property is bought in year <i>b</i> and sold in year <i>s</i>. Derive the regression that is estimated, and define its year dummies. <span class="pts">(3 points)</span>
-          <details><summary>Show solution</summary><div class="answer">
-            <span class="eq">p<sub>is</sub> − p<sub>ib</sub> = β<sub>s</sub> − β<sub>b</sub> + (ε<sub>is</sub> − ε<sub>ib</sub>)</span>
-            <p>Regress the log price change on one dummy per year, D<sub>it</sub>, equal to +1 in the year of sale, −1 in the year of purchase and 0 otherwise. The fixed quality α<sub>i</sub> cancels. This is a first-difference estimator.</p>
-          </div></details></li>
-        <li>The replication code omits a dummy for 1840, the first year. Why must one year be left out? <span class="pts">(3 points)</span>
-          <details><summary>Show solution</summary><div class="answer">
-            <p>Every row has exactly one +1 and one −1, so the year dummies add up to zero for every pair. With all years included the columns are perfectly collinear and X′X cannot be inverted. Leaving out 1840 sets β<sub>1840</sub> = 0, and all other coefficients are measured relative to it. Growth rates between years do not depend on which base year is chosen.</p>
-          </div></details></li>
-        <li>A friend says: "Use all sales, including houses sold only once, and estimate with random effects. It is more efficient." Do you agree? <span class="pts">(4 points)</span>
-          <details><summary>Show solution</summary><div class="answer">
-            <p>Not without a strong assumption. Random effects requires α<sub>i</sub> to be unrelated to the regressors, here the year of sale. If better homes make up more of the sales in later years, for example because newer homes enter the market, then E[α<sub>i</sub> | sale years] ≠ 0. The estimator is inconsistent and later β<sub>t</sub> absorb quality, overstating price growth.</p>
-            <p>Differencing allows any correlation between α<sub>i</sub> and the sale years. Efficiency is only a gain if the estimator is consistent. A Hausman test would compare the two.</p>
-          </div></details></li>
-      </ol>
+      <div class="q-head">
+        <h3>1. A house that is sold twice</h3>
+        <span>Warm-up, 4 points</span>
+      </div>
+
+      <p class="setup">Suppose you are a real estate economist interested in estimating house price growth in Amsterdam. Consider the following model:</p>
+
+      <span class="eq">
+        p<sub>it</sub> = α<sub>i</sub> + β<sub>t</sub> + ε<sub>it</sub>
+      </span>
+
+      <p>where p<sub>it</sub> is the log price of property i in year t, α<sub>i</sub> captures unobserved time-invariant property quality, and β<sub>t</sub> captures the market price level in year t.</p>
+
+      <p>The authors exploit the fact that some properties are sold more than once and estimate a first-difference regression.</p>
+
+      <p><strong>What is the advantage of this specification relative to a pooled OLS specification that omits α<sub>i</sub>? Briefly explain your reasoning.</strong></p>
+
+      <details>
+        <summary>Show solution</summary>
+        <div class="answer">
+
+          <span class="eq">
+            Δp<sub>i</sub> = β<sub>s</sub> − β<sub>b</sub> + ε<sub>is</sub> − ε<sub>ib</sub>
+          </span>
+
+          <p>First differencing eliminates the unobserved time-invariant property quality α<sub>i</sub>.</p>
+
+          <p>If property quality is correlated with the years in which properties are sold, pooled OLS that omits property quality suffers from omitted variable bias.</p>
+
+          <p>First differencing eliminates this source of bias by comparing the same property over time. A causal interpretation still requires the relevant exogeneity assumption to hold.</p>
+
+        </div>
+      </details>
     </article>
 
+    <!-- QUESTION 2 -->
     <article class="q">
-      <div class="q-head"><h3>2. Shared sales and noisy prices</h3><span>Intermediate, 12 points</span></div>
-      <p class="setup">A property is sold in three different years, giving two price pairs that share the middle sale. Assume ε<sub>it</sub> is independent across properties and sales with variance σ², and that the differenced error has mean zero conditional on the year dummies.</p>
-      <ol class="parts">
-        <li>What is the covariance between the errors of the two pairs? Which OLS assumption does this break? <span class="pts">(4 points)</span>
-          <details><summary>Show solution</summary><div class="answer">
-            <span class="eq">Cov(ε<sub>2</sub> − ε<sub>1</sub>, ε<sub>3</sub> − ε<sub>2</sub>) = −Var(ε<sub>2</sub>) = −σ²</span>
-            <p>The errors of different observations are correlated, so the assumption of no correlation across observations fails. An unusually high middle price raises one price change and lowers the next.</p>
-          </div></details></li>
-        <li>True, false or uncertain: "Because of this correlation, and because long holding periods are noisier, the OLS price index is biased." <span class="pts">(4 points)</span>
-          <details><summary>Show solution</summary><div class="answer">
-            <p><strong>False.</strong> Unbiasedness needs a conditional mean of zero for the errors and no perfect collinearity. Neither depends on the error variances or covariances. What goes wrong is that the usual standard errors are invalid and OLS is no longer the most efficient linear estimator.</p>
-          </div></details></li>
-        <li>Suppose the error variance of a pair also grows with its holding period h. How would you change estimation and inference? <span class="pts">(4 points)</span>
-          <details><summary>Show solution</summary><div class="answer">
-            <p>For efficiency, use feasible weighted least squares, as in Case and Shiller (1987): run OLS, regress the squared residuals on h, then weight each pair by the inverse of the square root of its fitted variance.</p>
-            <p>Weighting by holding period does not remove the correlation between pairs of the same property. Report standard errors clustered by property, which are also robust to remaining heteroskedasticity.</p>
-          </div></details></li>
-      </ol>
+      <div class="q-head">
+        <h3>2. Shared sales and correlated errors</h3>
+        <span>Intermediate, 5 points</span>
+      </div>
+
+      <p class="setup">Suppose a property is sold three times, in years t<sub>1</sub>, t<sub>2</sub> and t<sub>3</sub>. The authors construct two observations using the corresponding price differences. The error terms of these observations are:</p>
+
+      <span class="eq">
+        u<sub>i1</sub> = ε<sub>it₂</sub> − ε<sub>it₁</sub>
+      </span>
+
+      <span class="eq">
+        u<sub>i2</sub> = ε<sub>it₃</sub> − ε<sub>it₂</sub>
+      </span>
+
+      <p>Assume that the original errors are independent across sales, have constant variance σ² &gt; 0, and that Assumption 2 holds for the first-difference regression. Assume that there is no perfect multicollinearity.</p>
+
+      <p><strong>True, False or Uncertain, providing a brief mathematical explanation:</strong></p>
+
+      <p>Since the two observations share the same middle transaction, Assumption 4 of the CLRM is violated, making the OLS estimator biased.</p>
+
+      <details>
+        <summary>Show solution</summary>
+        <div class="answer">
+
+          <p><strong>False.</strong></p>
+
+          <span class="eq">
+            Cov(u<sub>i1</sub>, u<sub>i2</sub>)
+            = −Var(ε<sub>it₂</sub>) = −σ²
+          </span>
+
+          <p>Since the covariance is non-zero, Assumption 4 (No Correlation) is indeed violated.</p>
+
+          <p>However, under Assumption 2 (Conditional Mean Zero Error), the OLS estimator remains unbiased:</p>
+
+          <span class="eq">
+            E(β̂ | X) = β
+          </span>
+
+          <p>The violation of Assumption 4 generally affects the validity of conventional OLS standard errors and means that OLS is no longer guaranteed to be BLUE. It does not, by itself, cause bias.</p>
+
+        </div>
+      </details>
     </article>
 
+    <!-- QUESTION 3 -->
     <article class="q">
-      <div class="q-head"><h3>3. Hidden renovations and assumed costs</h3><span>Advanced, 15 points</span></div>
-      <p class="setup">Take pairs that were all bought in one year and sold in the same later year. The true price change is</p>
-      <span class="eq">Δp<sub>i</sub> = β + γR<sub>i</sub> + u<sub>i</sub>, &nbsp; with γ &gt; 0 and E[u<sub>i</sub> | R<sub>i</sub>] = 0</span>
-      <p>where R<sub>i</sub> = 1 if the property was renovated between the two sales. The researcher cannot see renovations and estimates Δp<sub>i</sub> = β + e<sub>i</sub>.</p>
-      <ol class="parts">
-        <li>Use the omitted variable bias formula to sign the bias in the estimate of β. <span class="pts">(4 points)</span>
-          <details><summary>Show solution</summary><div class="answer">
-            <span class="eq">E[b] = β + γδ, &nbsp; with δ = mean of R</span>
-            <p>Here b is the estimate of β, and δ comes from the auxiliary regression of the omitted variable on the included regressor. Here the only regressor is the constant (the "this period passed" term), so δ is the share of renovated homes. With γ &gt; 0 and some renovations, market price growth is <strong>overstated</strong>.</p>
-          </div></details></li>
-        <li>For Paris, the paper puts unseen quality improvement at about 0.4% a year. Suppose the same held in Amsterdam. Restate the yearly price change after inflation (baseline −0.58%) and the total return (4.83%). Does the main conclusion survive? <span class="pts">(5 points)</span>
-          <details><summary>Show solution</summary><div class="answer">
-            <p>Price change: −0.58 − 0.40 = about <strong>−0.98%</strong>. Total return: 4.83 − 0.40 = about <strong>4.43%</strong>.</p>
-            <p>The conclusion that rent drives the return becomes stronger, but the return itself is lower. This assumes the Paris figure carries over, and that the cost of the renovations is already inside the 30% cost share. If it is not, net rent is overstated too.</p>
-          </div></details></li>
-        <li>The paper assumes other costs take 30% of rent every year. (i) What happens to the 4.83% if the true share was always 35%? (ii) Now suppose the share averaged 30% but was higher in years when prices fell. What happens to the average return and to its risk? <span class="pts">(6 points)</span>
-          <details><summary>Show solution</summary><div class="answer">
-            <p>(i) Net rent falls by about 0.05 × the average gross yield of about 10.5%, so the return drops by roughly half a point, to <strong>4.33%</strong>.</p>
-            <p>(ii) The average is nearly unchanged. Net rent would now be low exactly when price growth is low, so their covariance rises:</p>
-            <span class="eq">Var(g + y) = Var(g) + Var(y) + 2 Cov(g, y)</span>
-            <p>Total risk is higher than the constant cost share suggests, and the Sharpe ratio is overstated. A fixed cost share can look harmless for the mean and still matter for risk.</p>
-          </div></details></li>
-      </ol>
+      <div class="q-head">
+        <h3>3. Hidden renovations and omitted variable bias</h3>
+        <span>Advanced, 7 points</span>
+      </div>
+
+      <p class="setup">You are interested in estimating house price growth in Amsterdam using properties that were bought and sold in the same two years. Suppose the true model is:</p>
+
+      <span class="eq">
+        Δp<sub>i</sub> = β + γR<sub>i</sub> + ε<sub>i</sub>
+      </span>
+
+      <p>where β captures market price growth, R<sub>i</sub> is an indicator variable equal to one if property i was renovated between the two sales, and γ &gt; 0 measures the effect of renovations on house prices.</p>
+
+      <p>Assume that E(ε<sub>i</sub> | R<sub>i</sub>) = 0, that 25% of properties in the population were renovated, and that you have a random sample.</p>
+
+      <p>Unfortunately, as an econometrician, you do not observe renovations and instead estimate:</p>
+
+      <span class="eq">
+        Δp<sub>i</sub> = β + u<sub>i</sub>
+      </span>
+
+      <p>A colleague argues that this should not be a problem as long as you have a sufficiently large number of observations.</p>
+
+      <p><strong>Using the omitted variable bias formula, evaluate your colleague's argument by deriving the probability limit of β̂.</strong></p>
+
+      <details>
+        <summary>Show solution</summary>
+        <div class="answer">
+
+          <p>Since the only included regressor is a constant, the omitted variable bias formula gives:</p>
+
+          <span class="eq">
+            β̂ = β + γR̄ + ε̄
+          </span>
+
+          <p>By the Law of Large Numbers:</p>
+
+          <span class="eq">
+            plim R̄ = E(R<sub>i</sub>) = 0.25
+          </span>
+
+          <span class="eq">
+            plim ε̄ = E(ε<sub>i</sub>) = 0
+          </span>
+
+          <p>Therefore:</p>
+
+          <span class="eq">
+            plim β̂ = β + 0.25γ
+          </span>
+
+          <p>Since γ &gt; 0, the estimator overestimates market price growth.</p>
+
+          <p><strong>The colleague is incorrect.</strong> The OLS estimator is inconsistent. Increasing the sample size does not eliminate omitted variable bias.</p>
+
+        </div>
+      </details>
     </article>
+
   </div>
 </section>
 
